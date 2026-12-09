@@ -1,28 +1,27 @@
-"""Emit one Friday 5 PM production hotfix commit subject.
+"""Print the commit subject for a Friday 5 PM production hotfix.
 
-The line uses the real git voice of a revert: one verb carries both the
-fix and the cause. A deploy at 4:58 on a Friday is the whole joke, and
-logging out every customer is the hard, specific breakage a tired
-engineer reads at a glance. No pun, no filler, no ticket noise.
+Revision note: the first draft blamed a plain 4:58 deploy. The sharper
+story is the innocent-sounding "cleanup" shipped two minutes before the
+weekend that logged out every customer. One revert verb states the fix,
+the quoted cleanup carries the dread of the hour, and the breakage is
+named plainly enough for a tired engineer glancing at the log.
 """
 
 import os
+from pathlib import Path
 
-LINE = "revert: Friday 4:58 deploy that logged out every customer"
+COMMIT_LINE = "revert: Friday 4:58 'cleanup' that logged out every customer"
 
 
-def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+def emit() -> None:
+    destination = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        target = os.path.join(out_dir, "entry.txt")
-        with open(target, "w", encoding="utf-8") as handle:
-            handle.write(LINE)
+        destination.mkdir(parents=True, exist_ok=True)
+        (destination / "entry.txt").write_text(COMMIT_LINE, encoding="utf-8")
     except OSError:
-        # Stdout still carries the line if the output folder is unwritable.
-        pass
-    print(LINE)
+        pass  # stdout below still carries the line
+    print(COMMIT_LINE)
 
 
 if __name__ == "__main__":
-    main()
+    emit()
